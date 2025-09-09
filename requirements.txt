@@ -1,0 +1,17 @@
+fastapi
+uvicorn[standard]
+pydantic
+python-multipart
+pandas
+numpy
+matplotlib
+seaborn
+streamlit
+nltk
+requests
+reportlab
+transformers
+torch
+scikit-learn
+joblib
+python-dotenv
