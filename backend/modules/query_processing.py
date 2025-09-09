@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import re
 import math
 from datetime import datetime, date
@@ -563,3 +564,48 @@ class QueryEngine:
 def run_nl_query(df: pd.DataFrame, query: str, enable_llm_fallback: bool = False) -> QueryResult:
     engine = QueryEngine(df)
     return engine.run(query, enable_llm_fallback)
+=======
+# backend/modules/query_processing.py
+from typing import Dict, Any
+from ..services.together_ai_service import together_query
+import json
+
+def build_intent_prompt(user_query: str, df_sample_csv: str = None):
+    """
+    Compose a prompt to ask TogetherAI to convert an English question into a structured JSON intent.
+    Example output:
+    {
+      "action": "aggregate",
+      "params": {"by":"region", "column":"sales", "agg":"mean"}
+    }
+    """
+    base = f"You are a data assistant. Convert the user request into a JSON object with keys 'action' and 'params'.\nUser request: \"{user_query}\"\n"
+    base += "Possible actions: describe, plot, aggregate, filter, top_n. Params depend on action. Return valid JSON only.\n"
+    if df_sample_csv:
+        base += f"CSV sample:\n{df_sample_csv}\n"
+    return base
+
+def parse_intent_with_together(user_query: str, df_sample_csv: str = None):
+    prompt = build_intent_prompt(user_query, df_sample_csv)
+    res = together_query(prompt)
+    if not isinstance(res, dict):
+        return {"action": "describe", "params": {}}
+    if res.get("error"):
+        return {"action": "describe", "params": {}}
+    text = res.get("text", "")
+    # Try to parse JSON out of text
+    try:
+        # Sometimes model returns code block; attempt to extract JSON substring
+        import re
+        m = re.search(r"\{.*\}", text, flags=re.DOTALL)
+        jtxt = m.group(0) if m else text
+        return json.loads(jtxt)
+    except Exception:
+        # fallback heuristic
+        q = user_query.lower()
+        if "plot" in q or "graph" in q:
+            return {"action": "plot", "params": {}}
+        if "mean" in q or "average" in q:
+            return {"action": "aggregate", "params": {}}
+        return {"action": "describe", "params": {}}
+>>>>>>> 780149116b29897be6a1daee83a65deb93798652

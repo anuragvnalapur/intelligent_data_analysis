@@ -1,8 +1,12 @@
+<<<<<<< HEAD
 #app.py
+=======
+>>>>>>> 780149116b29897be6a1daee83a65deb93798652
 import streamlit as st
 import pandas as pd
 from modules.data_processing import load_data, data_summary, clean_data
 from modules.ai_integration import together_ai_query, analyze_sentiment, summarize_text
+<<<<<<< HEAD
 from backend.modules.visualization import (
     plot_correlation,
     plot_histogram,
@@ -14,11 +18,18 @@ from backend.modules.visualization import (
     plot_line_image_bytes,
 )
 
+=======
+from backend.modules.visualization import plot_correlation, plot_histogram
+>>>>>>> 780149116b29897be6a1daee83a65deb93798652
 from backend.modules.report_generator import generate_report
 from fastapi import FastAPI
 
 app = FastAPI()
 
+<<<<<<< HEAD
+=======
+
+>>>>>>> 780149116b29897be6a1daee83a65deb93798652
 st.set_page_config(page_title="Intelligent Data Analysis Assistant", layout="wide")
 
 st.title("📊 Intelligent Data Analysis Assistant")
@@ -40,6 +51,7 @@ if uploaded_file:
         st.success(f"Report saved as {file_path}")
 
     st.subheader("Visualizations")
+<<<<<<< HEAD
 
     # Correlation Heatmap
     if st.button("Show Correlation Heatmap"):
@@ -62,6 +74,15 @@ if uploaded_file:
     if st.button("Show Line Plot"):
         st.pyplot(plot_line(df, line_x, line_y))
 
+=======
+    if st.button("Show Correlation Heatmap"):
+        st.pyplot(plot_correlation(df))
+
+    col = st.selectbox("Select Column for Histogram", df.columns)
+    if st.button("Show Histogram"):
+        st.pyplot(plot_histogram(df, col))
+
+>>>>>>> 780149116b29897be6a1daee83a65deb93798652
     st.subheader("Ask AI about your data")
     user_query = st.text_area("Type your question")
     if st.button("Ask TogetherAI"):

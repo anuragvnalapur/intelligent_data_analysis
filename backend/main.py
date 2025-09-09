@@ -6,7 +6,11 @@ import pandas as pd
 import uuid
 from io import BytesIO
 
+<<<<<<< HEAD
 from backend.modules.visualization import (
+=======
+from modules.visualization import (
+>>>>>>> 780149116b29897be6a1daee83a65deb93798652
     plot_correlation_image_bytes,
     plot_histogram_image_bytes,
 )

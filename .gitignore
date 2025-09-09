@@ -1,6 +1,9 @@
 .env
+<<<<<<< HEAD
 __pycache__/
 *.pyc
 *.pkl
 *.sqlite
 *.log
+=======
+>>>>>>> 780149116b29897be6a1daee83a65deb93798652

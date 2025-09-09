@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import sys
 import os
 import streamlit as st
@@ -91,3 +92,104 @@ if df is not None:
 
 else:
     st.info("⬆️ Upload a CSV or Excel file to get started.")
+=======
+# frontend/streamlit_app.py
+import streamlit as st
+import requests
+import pandas as pd
+import io
+
+BACKEND_URL = "http://localhost:8000"  # change if backend hosted elsewhere
+
+st.set_page_config(page_title="Intelligent Data Analysis Assistant", layout="wide")
+st.title("Intelligent Data Analysis Assistant")
+
+# ---- Session bootstrap ----
+if "session_id" not in st.session_state:
+    r = requests.post(f"{BACKEND_URL}/session/new")
+    r.raise_for_status()
+    st.session_state.session_id = r.json()["session_id"]
+
+st.sidebar.subheader("Session")
+st.sidebar.code(st.session_state.session_id)
+if st.sidebar.button("New Session"):
+    r = requests.post(f"{BACKEND_URL}/session/new")
+    st.session_state.session_id = r.json()["session_id"]
+    st.experimental_rerun()
+
+# ---- Upload ----
+uploaded = st.file_uploader("Upload a CSV", type=["csv"])
+df = None
+if uploaded is not None:
+    files = {"file": (uploaded.name, uploaded.getvalue(), "text/csv")}
+    data = {"session_id": st.session_state.session_id}
+    r = requests.post(f"{BACKEND_URL}/upload-csv", files=files, data=data)
+    if r.ok:
+        info = r.json()["summary"]
+        st.success(f"Loaded {info['rows']} rows × {info['cols']} cols")
+        # Show a small preview locally (no need to fetch from backend)
+        df = pd.read_csv(io.BytesIO(uploaded.getvalue()))
+        st.dataframe(df.head(20), use_container_width=True)
+    else:
+        st.error(r.json().get("error", "Upload failed"))
+
+st.markdown("---")
+st.header("Quick Actions")
+
+c1, c2 = st.columns(2)
+
+with c1:
+    st.subheader("Correlation heatmap")
+    if st.button("Show correlation heatmap", disabled=uploaded is None):
+        r = requests.post(f"{BACKEND_URL}/plot/corr", data={"session_id": st.session_state.session_id})
+        if r.ok:
+            st.image(r.content, caption="Correlation heatmap", use_container_width=True)
+        else:
+            st.error(r.json().get("error", "Plot failed"))
+
+with c2:
+    st.subheader("Histogram")
+    hist_col = st.text_input("Column name (numeric preferred)")
+    if st.button("Show histogram", disabled=uploaded is None or not hist_col):
+        r = requests.post(
+            f"{BACKEND_URL}/plot/hist",
+            data={"session_id": st.session_state.session_id, "column": hist_col},
+        )
+        if r.ok:
+            st.image(r.content, caption=f"Histogram of {hist_col}", use_container_width=True)
+        else:
+            try:
+                st.error(r.json().get("error", "Plot failed"))
+            except Exception:
+                st.error("Plot failed")
+
+st.markdown("---")
+st.header("Map (auto-detect lat/lon)")
+
+# Basic map if the uploaded CSV has latitude/longitude columns
+def find_lat_lon_columns(columns):
+    cols_lower = {c.lower(): c for c in columns}
+    lat_candidates = ["lat", "latitude", "y"]
+    lon_candidates = ["lon", "lng", "longitude", "x"]
+    lat = next((cols_lower[c] for c in lat_candidates if c in cols_lower), None)
+    lon = next((cols_lower[c] for c in lon_candidates if c in cols_lower), None)
+    return lat, lon
+
+if df is not None:
+    lat_col, lon_col = find_lat_lon_columns(df.columns)
+    if lat_col and lon_col:
+        st.success(f"Detected coordinates: lat='{lat_col}', lon='{lon_col}'")
+        map_df = df[[lat_col, lon_col]].dropna().copy()
+        # Coerce to numeric to avoid PyDeck issues
+        map_df[lat_col] = pd.to_numeric(map_df[lat_col], errors="coerce")
+        map_df[lon_col] = pd.to_numeric(map_df[lon_col], errors="coerce")
+        map_df = map_df.dropna()
+        if not map_df.empty:
+            st.map(map_df.rename(columns={lat_col: "lat", lon_col: "lon"}))
+        else:
+            st.info("No valid numeric coordinates to plot.")
+    else:
+        st.info("No latitude/longitude columns detected. (Looking for lat/latitude & lon/lng/longitude)")
+else:
+    st.caption("Upload a CSV to enable plots and the map.")
+>>>>>>> 780149116b29897be6a1daee83a65deb93798652

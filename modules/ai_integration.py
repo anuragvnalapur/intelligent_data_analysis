@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import requests
 from transformers import pipeline
 from dotenv import load_dotenv
@@ -8,6 +9,14 @@ load_dotenv()
 
 # TogetherAI config
 TOGETHER_API_KEY = os.getenv("TOGETHER_API_KEY")
+=======
+# modules/ai_integration.py
+import requests
+from transformers import pipeline
+
+# TogetherAI config
+TOGETHER_API_KEY = "your_togetherai_api_key"
+>>>>>>> 780149116b29897be6a1daee83a65deb93798652
 TOGETHER_URL = "https://api.together.xyz/v1/chat/completions"
 
 def together_ai_query(prompt):
@@ -24,8 +33,13 @@ def together_ai_query(prompt):
         return f"Error: {response.text}"
 
 # Hugging Face pipelines
+<<<<<<< HEAD
 sentiment_analyzer = pipeline("sentiment-analysis", model="distilbert-base-uncased-finetuned-sst-2-english")
 summarizer = pipeline("summarization", model="facebook/bart-large-cnn")
+=======
+sentiment_analyzer = pipeline("sentiment-analysis")
+summarizer = pipeline("summarization")
+>>>>>>> 780149116b29897be6a1daee83a65deb93798652
 
 def analyze_sentiment(text):
     return sentiment_analyzer(text)
